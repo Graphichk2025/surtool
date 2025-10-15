@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Survey Tool - Land Survey Area Calculator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .header {
+      background-color: #1a1a1a;
+      border-bottom: 1px solid #444;
+      padding: 1rem 1.5rem;
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .header-time {
+      text-align: right;
+    }
+
+    .header-date {
+      font-size: 1.125rem;
+      font-weight: 500;
+      color: #d1d5db;
+    }
+
+    .header-clock {
+      font-size: 0.875rem;
+      color: #9ca3af;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      padding: 1.5rem;
+      border-bottom: 1px solid #444;
+    }
+
+    .tab-button {
+      padding: 0.75rem 2rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1rem;
+    }
+
+    .tab-button.active {
+      background-color: #374151;
+      color: white;
+    }
+
+    .tab-button:not(.active) {
+      background-color: #2e2e2e;
+      color: #9ca3af;
+    }
+
+    .tab-button:not(.active):hover {
+      background-color: #374151;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    .section {
+      background-color: #1a1a1a;
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #d1d5db;
+    }
+
+    .shapes-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .shape-button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      background-color: #2e2e2e;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+      min-width: 120px;
+    }
+
+    .shape-button:hover {
+      border-color: #666;
+    }
+
+    .shape-button.active {
+      border-color: white;
+    }
+
+    .shape-icon {
+      width: 32px;
+      height: 32px;
+      margin-bottom: 0.5rem;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .shape-label {
+      font-size: 0.875rem;
+    }
+
+    .measurements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: #9ca3af;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.5rem 1rem;
+      background-color: #2e2e2e;
+      border: 1px solid #666;
+      border-radius: 0.5rem;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: white;
+    }
+
+    .buttons-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .button {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.75rem 1.5rem;
+      background-color: #374151;
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1rem;
+    }
+
+    .button:hover {
+      background-color: #4b5563;
+    }
+
+    .button.danger {
+      background-color: #7f1d1d;
+    }
+
+    .button.danger:hover {
+      background-color: #991b1b;
+    }
+
+    .button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .button-icon {
+      width: 18px;
+      height: 18px;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .result-label {
+      color: #9ca3af;
+    }
+
+    .result-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .history-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .history-card {
+      background-color: #1a1a1a;
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      transition: all 0.3s;
+    }
+
+    .history-card:hover {
+      background-color: #222222;
+    }
+
+    .history-card-content {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .history-number {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #9ca3af;
+    }
+
+    .history-badge {
+      padding: 0.25rem 0.75rem;
+      background-color: #2e2e2e;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+
+    .history-timestamp {
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .history-measurements {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .history-measurement {
+      font-size: 0.875rem;
+    }
+
+    .history-measurement-label {
+      color: #9ca3af;
+    }
+
+    .history-measurement-value {
+      color: white;
+      font-weight: 500;
+    }
+
+    .history-results {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .history-result {
+      font-size: 0.875rem;
+    }
+
+    .history-result-label {
+      color: #9ca3af;
+    }
+
+    .history-result-value {
+      color: white;
+      font-weight: bold;
+    }
+
+    .history-actions-buttons {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .icon-button {
+      padding: 0.5rem;
+      background-color: #2e2e2e;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: white;
+    }
+
+    .icon-button:hover {
+      background-color: #374151;
+    }
+
+    .icon-button.danger {
+      background-color: #7f1d1d;
+    }
+
+    .icon-button.danger:hover {
+      background-color: #991b1b;
+    }
+
+    .empty-state {
+      background-color: #1a1a1a;
+      border-radius: 0.5rem;
+      padding: 3rem;
+      text-align: center;
+    }
+
+    .empty-state-text {
+      color: #9ca3af;
+      font-size: 1.125rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+
+      .header-time {
+        text-align: center;
+      }
+
+      .buttons-grid {
+        flex-direction: column;
+      }
+
+      .button {
+        min-width: 100%;
+      }
+
+      .history-header {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .history-actions {
+        width: 100%;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <h1>Survey Tool</h1>
+      <div class="header-time">
+        <div class="header-date" id="date"></div>
+        <div class="header-clock" id="clock"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-button active" onclick="switchTab('calculator')">Calculator</button>
+    <button class="tab-button" onclick="switchTab('history')">History</button>
+  </div>
+
+  <div class="container">
+    <div id="calculator-tab">
+      <div class="section">
+        <h2 class="section-title">Select Shape</h2>
+        <div class="shapes-grid">
+          <button class="shape-button active" onclick="selectShape('rectangle')" data-shape="rectangle">
+            <svg class="shape-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+            <span class="shape-label">Rectangle</span>
+          </button>
+          <button class="shape-button" onclick="selectShape('triangle')" data-shape="triangle">
+            <svg class="shape-icon" viewBox="0 0 24 24"><path d="M12 2l10 20H2z"/></svg>
+            <span class="shape-label">Triangle</span>
+          </button>
+          <button class="shape-button" onclick="selectShape('circle')" data-shape="circle">
+            <svg class="shape-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+            <span class="shape-label">Circle</span>
+          </button>
+          <button class="shape-button" onclick="selectShape('trapezium')" data-shape="trapezium">
+            <svg class="shape-icon" viewBox="0 0 24 24"><path d="M6 20L3 8h18l-3 12z"/></svg>
+            <span class="shape-label">Trapezium</span>
+          </button>
+          <button class="shape-button" onclick="selectShape('parallelogram')" data-shape="parallelogram">
+            <svg class="shape-icon" viewBox="0 0 24 24"><path d="M12 2l10 10-10 10L2 12z"/></svg>
+            <span class="shape-label">Parallelogram</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Measurements</h2>
+        <div class="measurements-grid" id="measurements-container"></div>
+      </div>
+
+      <div class="buttons-grid">
+        <button class="button" onclick="calculate()">Calculate</button>
+        <button class="button" onclick="saveData()">Save Data</button>
+        <button class="button" onclick="copyCalculation()">Copy Calculation</button>
+        <button class="button" onclick="downloadPDF()">Download PDF</button>
+      </div>
+
+      <div class="section hidden" id="results-section">
+        <h2 class="section-title">RESULTS</h2>
+        <div class="results">
+          <div class="result-row">
+            <span class="result-label">Area (Square Meters):</span>
+            <span class="result-value" id="result-sqms"></span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Area (Cents):</span>
+            <span class="result-value" id="result-cents"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="history-tab" class="hidden">
+      <div class="history-header">
+        <h2 class="history-title">History</h2>
+        <div class="history-actions">
+          <button class="button" onclick="downloadAllPDF()" id="download-all-btn">
+            Download All
+          </button>
+          <button class="button danger" onclick="clearAllHistory()" id="clear-all-btn">
+            Clear All
+          </button>
+        </div>
+      </div>
+      <div id="history-container"></div>
+    </div>
+  </div>
+
+  <script>
+    const CENTS_CONVERSION = 40.468564224;
+    const PI = 3.14159265359;
+    const STORAGE_KEY = 'survey_calculations';
+
+    let currentShape = 'rectangle';
+    let measurements = {};
+    let currentResult = null;
+
+    const shapeFields = {
+      rectangle: ['Length', 'Breadth'],
+      triangle: ['Base', 'Height'],
+      circle: ['Radius'],
+      trapezium: ['Base1', 'Base2', 'Height'],
+      parallelogram: ['Base', 'Height']
+    };
+
+    function updateClock() {
+      const now = new Date();
+
+      const dateStr = now.toLocaleDateString('en-US', {
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+
+      const timeStr = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      document.getElementById('date').textContent = dateStr;
+      document.getElementById('clock').textContent = timeStr;
+    }
+
+    function switchTab(tab) {
+      const tabs = document.querySelectorAll('.tab-button');
+      tabs.forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+
+      document.getElementById('calculator-tab').classList.toggle('hidden', tab !== 'calculator');
+      document.getElementById('history-tab').classList.toggle('hidden', tab !== 'history');
+
+      if (tab === 'history') {
+        loadHistory();
+      }
+    }
+
+    function selectShape(shape) {
+      currentShape = shape;
+      measurements = {};
+      currentResult = null;
+
+      document.querySelectorAll('.shape-button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.shape === shape);
+      });
+
+      document.getElementById('results-section').classList.add('hidden');
+      renderMeasurementFields();
+    }
+
+    function renderMeasurementFields() {
+      const container = document.getElementById('measurements-container');
+      const fields = shapeFields[currentShape];
+
+      container.innerHTML = fields.map(field => `
+        <div class="form-group">
+          <label class="form-label">${field}</label>
+          <input
+            type="number"
+            step="0.0001"
+            class="form-input"
+            placeholder="Enter ${field.toLowerCase()}"
+            data-field="${field}"
+            oninput="updateMeasurement('${field}', this.value)"
+          />
+        </div>
+      `).join('');
+    }
+
+    function updateMeasurement(field, value) {
+      measurements[field] = value;
+    }
+
+    function roundTo4Decimals(value) {
+      return Math.round(value * 10000) / 10000;
+    }
+
+    function calculateArea(shape, values) {
+      switch (shape) {
+        case 'rectangle':
+          return values.Length * values.Breadth;
+        case 'triangle':
+          return 0.5 * values.Base * values.Height;
+        case 'circle':
+          return PI * values.Radius * values.Radius;
+        case 'trapezium':
+          return 0.5 * (values.Base1 + values.Base2) * values.Height;
+        case 'parallelogram':
+          return values.Base * values.Height;
+        default:
+          return 0;
+      }
+    }
+
+    function convertSqMsToCents(sqMs) {
+      return sqMs / CENTS_CONVERSION;
+    }
+
+    function calculate() {
+      const fields = shapeFields[currentShape];
+      const values = {};
+
+      for (const field of fields) {
+        const value = parseFloat(measurements[field] || '0');
+        if (isNaN(value) || value <= 0) {
+          alert(`Please enter a valid positive number for ${field}`);
+          return;
+        }
+        values[field] = value;
+      }
+
+      const sqMs = calculateArea(currentShape, values);
+      const cents = convertSqMsToCents(sqMs);
+
+      currentResult = {
+        sqMs: roundTo4Decimals(sqMs),
+        cents: roundTo4Decimals(cents)
+      };
+
+      document.getElementById('result-sqms').textContent = `${currentResult.sqMs} SqMs`;
+      document.getElementById('result-cents').textContent = `${currentResult.cents} Cents`;
+      document.getElementById('results-section').classList.remove('hidden');
+    }
+
+    function saveData() {
+      if (!currentResult) {
+        alert('Please calculate the area first');
+        return;
+      }
+
+      const calculation = {
+        shape: currentShape,
+        measurements: { ...measurements },
+        result: currentResult,
+        timestamp: new Date().toISOString()
+      };
+
+      const existing = getCalculations();
+      existing.push(calculation);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+
+      alert('Data saved successfully!');
+    }
+
+    function copyCalculation() {
+      if (!currentResult) {
+        alert('Please calculate the area first');
+        return;
+      }
+
+      const fields = shapeFields[currentShape];
+      const measurementText = fields
+        .map(field => `${field}: ${measurements[field]}`)
+        .join(', ');
+
+      const text = `Shape: ${currentShape.charAt(0).toUpperCase() + currentShape.slice(1)}\n${measurementText}\nArea: ${currentResult.sqMs} SqMs (${currentResult.cents} Cents)`;
+
+      navigator.clipboard.writeText(text);
+      alert('Calculation copied to clipboard!');
+    }
+
+    function downloadPDF() {
+      if (!currentResult) {
+        alert('Please calculate the area first');
+        return;
+      }
+
+      const calculation = {
+        shape: currentShape,
+        measurements: { ...measurements },
+        result: currentResult,
+        timestamp: new Date().toISOString()
+      };
+
+      exportToPDF([calculation], 'Survey_Calculation.pdf');
+    }
+
+    function getCalculations() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (!data) return [];
+      try {
+        return JSON.parse(data);
+      } catch {
+        return [];
+      }
+    }
+
+    function deleteCalculation(timestamp) {
+      if (confirm('Are you sure you want to delete this record?')) {
+        const existing = getCalculations();
+        const filtered = existing.filter(calc => calc.timestamp !== timestamp);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+        loadHistory();
+      }
+    }
+
+    function clearAllHistory() {
+      if (confirm('Are you sure you want to clear all records? This cannot be undone.')) {
+        localStorage.removeItem(STORAGE_KEY);
+        loadHistory();
+      }
+    }
+
+    function loadHistory() {
+      const calculations = getCalculations();
+      const container = document.getElementById('history-container');
+
+      const downloadBtn = document.getElementById('download-all-btn');
+      const clearBtn = document.getElementById('clear-all-btn');
+      downloadBtn.disabled = calculations.length === 0;
+      clearBtn.disabled = calculations.length === 0;
+
+      if (calculations.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p class="empty-state-text">No saved calculations yet</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = calculations.map((calc, index) => {
+        const timestamp = new Date(calc.timestamp).toLocaleString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        const measurementsHTML = Object.entries(calc.measurements)
+          .map(([key, value]) => `
+            <div class="history-measurement">
+              <span class="history-measurement-label">${key}:</span>
+              <span class="history-measurement-value">${value}</span>
+            </div>
+          `).join('');
+
+        return `
+          <div class="history-card">
+            <div class="history-card-content">
+              <div class="history-meta">
+                <span class="history-number">#${calculations.length - index}</span>
+                <span class="history-badge">${calc.shape}</span>
+                <span class="history-timestamp">${timestamp}</span>
+              </div>
+
+              <div class="history-measurements">
+                ${measurementsHTML}
+              </div>
+
+              <div class="history-results">
+                <div class="history-result">
+                  <span class="history-result-label">Area:</span>
+                  <span class="history-result-value">${calc.result.sqMs} SqMs</span>
+                </div>
+                <div class="history-result">
+                  <span class="history-result-label">Cents:</span>
+                  <span class="history-result-value">${calc.result.cents}</span>
+                </div>
+              </div>
+
+              <div class="history-actions-buttons">
+                <button class="icon-button" onclick='copyHistoryItem(${JSON.stringify(calc).replace(/'/g, "&apos;")})' title="Copy">
+                  <svg class="button-icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+                <button class="icon-button" onclick='downloadSinglePDF(${JSON.stringify(calc).replace(/'/g, "&apos;")})' title="Download PDF">
+                  <svg class="button-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </button>
+                <button class="icon-button danger" onclick="deleteCalculation('${calc.timestamp}')" title="Delete">
+                  <svg class="button-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyHistoryItem(calculation) {
+      const fields = Object.entries(calculation.measurements)
+        .map(([key, value]) => `${key}: ${value}`)
+        .join(', ');
+
+      const text = `Shape: ${calculation.shape.charAt(0).toUpperCase() + calculation.shape.slice(1)}\n${fields}\nArea: ${calculation.result.sqMs} SqMs (${calculation.result.cents} Cents)\nDate: ${new Date(calculation.timestamp).toLocaleString()}`;
+
+      navigator.clipboard.writeText(text);
+      alert('Calculation copied to clipboard!');
+    }
+
+    function downloadSinglePDF(calculation) {
+      exportToPDF([calculation], `Survey_${calculation.shape}_${Date.now()}.pdf`);
+    }
+
+    function downloadAllPDF() {
+      const calculations = getCalculations();
+      if (calculations.length === 0) {
+        alert('No calculations to export');
+        return;
+      }
+      exportToPDF(calculations, 'Survey_Full_History.pdf');
+    }
+
+    function exportToPDF(calculations, filename) {
+      const content = generatePDFContent(calculations);
+
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        alert('Please allow pop-ups to download PDF');
+        return;
+      }
+
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <title>Survey Report</title>
+            <style>
+              * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+              }
+              body {
+                font-family: 'Arial', sans-serif;
+                padding: 40px;
+                background: white;
+                color: #000;
+              }
+              .header {
+                text-align: center;
+                margin-bottom: 30px;
+                border-bottom: 2px solid #333;
+                padding-bottom: 20px;
+              }
+              .header h1 {
+                font-size: 28px;
+                margin-bottom: 10px;
+              }
+              .header p {
+                color: #666;
+                font-size: 14px;
+              }
+              .calculation {
+                margin-bottom: 30px;
+                padding: 20px;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                page-break-inside: avoid;
+              }
+              .calculation-header {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 15px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid #eee;
+              }
+              .shape-badge {
+                background: #f0f0f0;
+                padding: 5px 15px;
+                border-radius: 20px;
+                font-weight: bold;
+                text-transform: capitalize;
+              }
+              .measurements {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 10px;
+                margin: 15px 0;
+              }
+              .measurement-item {
+                padding: 8px;
+                background: #f9f9f9;
+                border-radius: 4px;
+              }
+              .measurement-label {
+                font-size: 12px;
+                color: #666;
+                margin-bottom: 3px;
+              }
+              .measurement-value {
+                font-size: 16px;
+                font-weight: bold;
+              }
+              .results {
+                margin-top: 15px;
+                padding: 15px;
+                background: #f5f5f5;
+                border-radius: 4px;
+              }
+              .result-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 8px;
+                font-size: 16px;
+              }
+              .result-label {
+                color: #666;
+              }
+              .result-value {
+                font-weight: bold;
+                font-size: 18px;
+              }
+              .summary {
+                margin-top: 40px;
+                padding: 20px;
+                background: #f0f0f0;
+                border-radius: 8px;
+              }
+              .summary h2 {
+                margin-bottom: 15px;
+                font-size: 20px;
+              }
+              .timestamp {
+                font-size: 12px;
+                color: #999;
+              }
+              @media print {
+                body {
+                  padding: 20px;
+                }
+              }
+            </style>
+          </head>
+          <body>
+            ${content}
+            <script>
+              window.onload = function() {
+                setTimeout(function() {
+                  window.print();
+                  setTimeout(function() {
+                    window.close();
+                  }, 100);
+                }, 250);
+              };
+            </script>
+          </body>
+        </html>
+      `);
+
+      printWindow.document.close();
+    }
+
+    function generatePDFContent(calculations) {
+      const now = new Date().toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      let totalSqMs = 0;
+      let totalCents = 0;
+
+      const calculationsHTML = calculations.map((calc, index) => {
+        totalSqMs += calc.result.sqMs;
+        totalCents += calc.result.cents;
+
+        const measurementsHTML = Object.entries(calc.measurements)
+          .map(([key, value]) => `
+            <div class="measurement-item">
+              <div class="measurement-label">${key}</div>
+              <div class="measurement-value">${value}</div>
+            </div>
+          `).join('');
+
+        const timestamp = new Date(calc.timestamp).toLocaleString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        return `
+          <div class="calculation">
+            <div class="calculation-header">
+              <div>
+                <span style="color: #999; font-size: 14px;">#${calculations.length - index}</span>
+                <span class="shape-badge">${calc.shape}</span>
+              </div>
+              <div class="timestamp">${timestamp}</div>
+            </div>
+
+            <div class="measurements">
+              ${measurementsHTML}
+            </div>
+
+            <div class="results">
+              <div class="result-row">
+                <span class="result-label">Area (Square Meters):</span>
+                <span class="result-value">${calc.result.sqMs} SqMs</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">Area (Cents):</span>
+                <span class="result-value">${calc.result.cents} Cents</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const summaryHTML = calculations.length > 1 ? `
+        <div class="summary">
+          <h2>Summary</h2>
+          <div class="result-row">
+            <span class="result-label">Total Calculations:</span>
+            <span class="result-value">${calculations.length}</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Total Area:</span>
+            <span class="result-value">${totalSqMs.toFixed(4)} SqMs (${totalCents.toFixed(4)} Cents)</span>
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div class="header">
+          <h1>Survey Tool Report</h1>
+          <p>Generated on ${now}</p>
+        </div>
+
+        ${calculationsHTML}
+        ${summaryHTML}
+      `;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderMeasurementFields();
+  </script>
+</body>
+</html>
